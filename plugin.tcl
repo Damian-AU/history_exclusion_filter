@@ -8,7 +8,7 @@ if {![info exist ::settings(history_exclusion_length)]} {
 namespace eval ::plugins::${plugin_name} {
 	variable author "Damian"
 	variable contact "via Diaspora"
-	variable version 1.4
+	variable version 1.5
 	variable description "Exclude profile types Cleaning, Calibration, Testing, Test, or any profile that runs for less than the time set in the history_exclusion_filter settings from saving history files and adding to the espresso count"
 
 
@@ -68,7 +68,11 @@ namespace eval ::plugins::${plugin_name} {
 
         rename ::save_this_espresso_to_history ::save_this_espresso_to_history_hef
         proc ::save_this_espresso_to_history {unused_old_state unused_new_state} {
-            if {[espresso_elapsed_timer] <= $::settings(history_exclusion_length) || $::settings(beverage_type) == "Cleaning" || $::settings(beverage_type) == "Calibration" || $::settings(beverage_type) == "Test" || $::settings(beverage_type) == "Testing"} {
+            if {[espresso_elapsed_timer] <= $::settings(history_exclusion_length)} {
+                return
+            }
+            set exclusion_list {"cleaning" "calibration" "test" "testing"}
+            if {[string tolower $::settings(beverage_type)] in $exclusion_list} {
                 return
             }
             ::save_this_espresso_to_history_hef $unused_old_state $unused_new_state
@@ -86,4 +90,11 @@ namespace eval ::plugins::${plugin_name} {
     }
 
 
+}
+
+
+set exclusion_list {"cleaning" "calibration" "test" "testing"}
+
+if {[string tolower $::settings(beverage_type)] in $exclusion_list} {
+    return
 }
